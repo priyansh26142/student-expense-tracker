@@ -1,7 +1,17 @@
 {
   "name": "spendwise-expense-tracker",
   "env": {
-    "production": {},
+    "production": {
+      "backend": {
+        "auth": {
+          "emailAndPassword": {
+            "enabled": true,
+            "requireEmailVerification": true
+          },
+          "appName": "SpendWise"
+        }
+      }
+    },
     "preview": {}
   },
   "deploy": {

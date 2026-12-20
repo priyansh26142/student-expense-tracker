@@ -1,6 +1,6 @@
 # SpendWise | Student Expense Tracker
 
-[Open the AWS Amplify preview](https://preview-lzf5--spendwise-expense-tracker.amplify.app)
+[Open the live application](https://spendwise-expense-tracker.amplify.app) · [Open the AWS Amplify preview](https://preview-lzf5--spendwise-expense-tracker.amplify.app)
 
 Students can record expenses in Indian rupees, edit the amount, description, date or category, filter history and remove individual purchases. The overview shows the all-time total, number of entries and category with the highest total spend. Filtering changes the list only.
 
@@ -8,11 +8,11 @@ Students can record expenses in Indian rupees, edit the amount, description, dat
 
 The React frontend runs in the browser. Vite bundles it for AWS Amplify Gen 3 Hosting. Amplify Auth handles email and password sessions. The Amplify client calls the Data API with the current session. PostgreSQL assigns ownership using `auth.uid()` and enforces row-level security on reads and writes. The client sends only the four editable fields. Amounts are stored as decimal numbers and summed in integer paise.
 
-The preview allows self-registration without verifying email addresses. Use sample expenses for demonstrations. This project does not connect to a bank or process payments.
+Production requires email verification. Open the link in your email before signing in. Production and preview have separate accounts and expenses. The preview allows self-registration without verifying email addresses. Use sample expenses for demonstrations. This project does not connect to a bank or process payments.
 
 ## Demo
 
-1. Select **Create account**, enter your name and email, and choose a unique password of at least eight characters.
+1. Select **Create account**, enter your name and email, and choose a unique password of at least eight characters. For production, verify your email using the link in your inbox.
 2. Add a Food expense of ₹79.50 for campus lunch. Refresh the page to see that it persists.
 3. Edit the amount to ₹125.25. Add a ₹20 Transport expense. The dashboard should show ₹145.25, two entries and Food.
 4. Filter by Transport, return to all categories, and sign out. Sign in again to check the saved history.

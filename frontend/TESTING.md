@@ -17,3 +17,13 @@ AWS Amplify Gen 3 in ap-south-1, preview deployment `0qlq3qwalc`. Testing used t
 | Automated checks | All six Node tests passed. Run `npm test` to repeat the local checks. |
 
 The screenshots show the temporary test account and synthetic examples. The unit tests run without AWS credentials. For a live walkthrough follow the demo in README.md and use your own account. Browser checks were performed against the hosted preview, not against a local Docker database.
+
+## Production release
+
+[Open SpendWise](https://spendwise-expense-tracker.amplify.app) · Deployment `j6bw8l9a1s`
+
+AWS reported four applied migrations and no pending migrations in production. The site and backend health checks returned HTTP 200. The deployed auth configuration requires email verification. In Chrome, both sign-in and mobile registration rendered. The production API refused an anonymous expense query with HTTP 401 and PostgreSQL code `42501`.
+
+A browser test intercepted the registration request and simulated the response to check the return URL and inbox instructions. No production account was created. Actual verification email delivery and the authenticated expense workflow were not tested in production. The two-account tests above ran on preview.
+
+The local suite now includes a seventh test for environment-specific email verification. All seven tests passed.

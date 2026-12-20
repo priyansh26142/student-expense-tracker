@@ -1,8 +1,10 @@
 # SpendWise | Student Expense Tracker
 
-[Open the preview](https://preview-lzf5--spendwise-expense-tracker.amplify.app) · [Setup and demo](frontend/README.md) · [Test results](frontend/TESTING.md)
+[Open SpendWise](https://spendwise-expense-tracker.amplify.app) · [Setup and demo](frontend/README.md) · [Test results](frontend/TESTING.md)
 
 SpendWise helps students track spending in Indian rupees. Create an account, enter a purchase, and refresh the page to see the saved entry. The dashboard shows total spending, transaction count, and the category with the highest spend. You can filter the list, edit a purchase, or confirm its deletion.
+
+**First visit** — Choose **Create account** and open the verification link sent to your inbox. Use an email address you can access. Production has its own users and database, so preview accounts and sample expenses do not carry over.
 
 ![SpendWise dashboard with sample student expenses](frontend/screenshots/dashboard.png)
 

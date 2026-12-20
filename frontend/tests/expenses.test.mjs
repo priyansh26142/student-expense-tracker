@@ -80,3 +80,16 @@ test("only editable fields go to AWS, never identity or ownership", () => {
   });
   assert.deepEqual(payload, { ...entry, amount: 45.5 });
 });
+
+test("production requires email verification and keeps preview separate", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const config = JSON.parse(
+    await readFile(new URL("../amplify.jsonc", import.meta.url), "utf8"),
+  );
+  const production = config.env.production.backend.auth.emailAndPassword;
+  assert.equal(production.enabled, true);
+  assert.equal(production.requireEmailVerification, true);
+  const preview = config.env.preview.backend?.auth ?? config.backend.auth;
+  assert.equal(preview.emailAndPassword.enabled, true);
+  assert.notEqual(preview.emailAndPassword.requireEmailVerification, true);
+});

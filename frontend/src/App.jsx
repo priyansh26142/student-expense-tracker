@@ -45,7 +45,8 @@ function Login({ onLogin }) {
   const [message, setMessage] = useState("");
   async function submit(event) {
     event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     const email = fields.get("email").trim();
     const password = fields.get("password");
     const name = fields.get("name")?.trim();
@@ -54,11 +55,22 @@ function Login({ onLogin }) {
     setMessage("");
     try {
       const { data, error } = signup
-        ? await client.auth.signUp.email({ email, password, name })
+        ? await client.auth.signUp.email({
+            email,
+            password,
+            name,
+            callbackURL: window.location.origin + "/",
+          })
         : await client.auth.signIn.email({ email, password });
       if (error) throw error;
       if (data.session?.user) onLogin(data.session.user);
-      else setMessage("Check your email, then sign in.");
+      else {
+        form.reset();
+        setSignup(false);
+        setMessage(
+          "Check your inbox and spam folder for the SpendWise verification link. Open it before signing in. If you already verified your email, sign in below.",
+        );
+      }
     } catch (e) {
       const reasons = {
         INVALID_EMAIL_OR_PASSWORD: "Incorrect email or password.",
@@ -66,7 +78,8 @@ function Login({ onLogin }) {
           "This email is registered. Try signing in.",
         PASSWORD_TOO_SHORT: "Use at least 8 characters.",
         INVALID_EMAIL: "Enter a valid email address.",
-        EMAIL_NOT_VERIFIED: "Verify your email before signing in.",
+        EMAIL_NOT_VERIFIED:
+          "Check your inbox and spam folder. Open the verification link before signing in.",
       };
       setMessage(
         e.status === 429
