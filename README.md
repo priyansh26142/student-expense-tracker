@@ -1,6 +1,8 @@
 # SpendWise | Student Expense Tracker
 
-[Open SpendWise](https://spendwise-expense-tracker.amplify.app) · [Setup and demo](frontend/README.md) · [Test results](frontend/TESTING.md)
+[Open SpendWise](https://spendwise-expense-tracker.amplify.app) · [Setup and demo](frontend/README.md) · [Admin dashboard](#admin-dashboard) · [Testing results](#testing-results)
+
+**AWS project submission** · [Project report (PDF)](docs/SpendWise-AWS-Project-Report.pdf) · [Download the PowerPoint presentation](docs/SpendWise-AWS-Presentation.pptx?raw=true)
 
 SpendWise helps students track spending in Indian rupees. Create an account, enter a purchase, and refresh the page to see the saved entry. The dashboard shows total spending, transaction count, and the category with the highest spend. You can filter the list, edit a purchase, or confirm its deletion.
 
@@ -15,7 +17,30 @@ SpendWise helps students track spending in Indian rupees. Create an account, ent
 - PostgreSQL assigns the owner from the signed-in session. Row-level security restricts each account to its own expenses.
 - The [database migrations](frontend/migrations) must run together in order. The final migration revokes anonymous access and adds the ownership policy.
 
-The read-only **Admin** directory lists registration and email verification details for the designated verified owner only. See the [server access checks](frontend/README.md#owner-dashboard) for how Astro and Amplify enforce access.
+## Admin dashboard
+
+Only the designated owner with a verified email can open **Admin** beside **Sign out**. The read-only directory shows names, email addresses and verification status for up to 25 accounts per page. The owner can refresh the list. Each student's expenses stay private.
+
+The Astro endpoint at `/api/directory` checks the session, email verification and permanent owner ID on every request. The directory closes when the tab is hidden or after five minutes. See [how the server checks access](frontend/README.md#owner-dashboard).
+
+### Desktop and mobile views
+
+Both screenshots show temporary AWS preview accounts, including one verified address and one unverified address. The test accounts have since been removed.
+
+<img src="docs/images/admin-desktop.png" alt="Desktop Admin directory with two sample accounts and their email verification status" width="68%"> <img src="docs/images/admin-mobile.png" alt="Mobile Admin directory showing the same two sample accounts" width="28%">
+
+## Testing results
+
+| Environment | Check | Observed result |
+| --- | --- | --- |
+| Local | Automated tests and lint | All 11 tests passed, including four directory tests. ESLint reported no issues. |
+| AWS preview | Sign-in and expense management | A wrong password was rejected. Added and edited expenses persisted after reload and sign-in. Totals, category filters and deletion worked as expected. |
+| AWS preview | Expense isolation | A second account could neither read nor change the first account's expense. Anonymous requests returned HTTP 401. |
+| AWS preview | Admin access | Only the verified owner saw **Admin** and loaded the directory (HTTP 200). A regular user received HTTP 403. Requests before sign-in and after sign-out returned HTTP 401. |
+| AWS preview | Admin interface | Refresh, page reload, mobile layout and sign-out passed. |
+| Production | Public access | The website returned HTTP 200. An anonymous directory request returned HTTP 401 with an empty JSON object and a `no-store` cache policy. |
+
+Signed-in admin and expense workflows were tested on preview. The production checks did not cover email delivery. See the [deployment and testing log](frontend/TESTING.md) for the individual runs.
 
 ## Run locally
 
