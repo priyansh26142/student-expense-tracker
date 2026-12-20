@@ -1,0 +1,7 @@
+.secrets/
+amplify.local.json
+.env*
+amplify-help.txt
+tests/
+.amplify/
+screenshots/

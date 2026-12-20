@@ -1,0 +1,2 @@
+# Amplify checksums the exact bytes of applied migrations.
+frontend/migrations/*.sql -text whitespace=cr-at-eol

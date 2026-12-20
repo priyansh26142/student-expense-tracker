@@ -1,0 +1,45 @@
+# SpendWise | Student Expense Tracker
+
+[Open the AWS Amplify preview](https://preview-lzf5--spendwise-expense-tracker.amplify.app)
+
+Students can record expenses in Indian rupees, edit the amount, description, date or category, filter history and remove individual purchases. The overview shows the all-time total, number of entries and category with the highest total spend. Filtering changes the list only.
+
+## Architecture
+
+The React frontend runs in the browser. Vite bundles it for AWS Amplify Gen 3 Hosting. Amplify Auth handles email and password sessions. The Amplify client calls the Data API with the current session. PostgreSQL assigns ownership using `auth.uid()` and enforces row-level security on reads and writes. The client sends only the four editable fields. Amounts are stored as decimal numbers and summed in integer paise.
+
+The preview allows self-registration without verifying email addresses. Use sample expenses for demonstrations. This project does not connect to a bank or process payments.
+
+## Demo
+
+1. Select **Create account**, enter your name and email, and choose a unique password of at least eight characters.
+2. Add a Food expense of ₹79.50 for campus lunch. Refresh the page to see that it persists.
+3. Edit the amount to ₹125.25. Add a ₹20 Transport expense. The dashboard should show ₹145.25, two entries and Food.
+4. Filter by Transport, return to all categories, and sign out. Sign in again to check the saved history.
+5. Select **Delete** and confirm to remove a sample entry.
+
+## Local development
+
+Use Node.js 24 or later, npm, AWS CLI v2 with Amplify Gen 3 and a running Docker engine. From the folder containing `amplify.jsonc` run
+
+```sh
+npm ci
+npm test
+npm run lint
+npm run build
+aws amplifygen3 local run
+```
+
+Open the development URL printed by the CLI. The local stack has separate users and data. The CLI supplies the backend URL and publishable key to Vite. A plain Vite build without these values only shows setup guidance.
+
+## Preview deployment
+
+With credentials for the project account in ap-south-1, run these commands from the same folder.
+
+```sh
+aws amplifygen3 app list
+aws amplifygen3 deploy --env preview
+aws amplifygen3 migration list --env preview
+```
+
+Keep the entire ordered migration history. The fourth migration revokes the original anonymous permissions and restricts access to the signed-in owner. Apply all migrations before using the app. Never modify applied migrations. Keep local state, secret files and credentials out of version control.
