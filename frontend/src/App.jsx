@@ -11,12 +11,13 @@ import {
   validate,
 } from "./expenses";
 import "./App.css";
+import Admin from "./Admin.jsx";
 
 const url = import.meta.env.AMPLIFY_BACKEND_URL;
 const key = import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
 const client =
   url && key
-    ? createClient(url, key, { auth: { sessionStore: "sessionStorage" } })
+    ? createClient(url, key, { auth: { sessionStore: "cookie" } })
     : null;
 const fullDate = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
@@ -318,6 +319,7 @@ function Dashboard({ user, onLogout }) {
         <Brand />
         <div className="account">
           <span>{user.email}</span>
+          <Admin disabled={busy} />
           <button className="light" disabled={busy} onClick={signOut}>
             Sign out
           </button>

@@ -1,0 +1,31 @@
+.users {
+  width:min(800px,94vw);
+  max-height:85dvh;
+  border:0;
+  border-radius:20px;
+  color:#16382f;
+  padding:28px;
+  box-shadow:0 24px 100px #10332633;
+}
+.users::backdrop {background:#102e29a8}
+.users h2 {margin-top:5px;font-size:26px}
+.users .line {margin-bottom:14px}
+.users table {width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:15px}
+.users th,.users td {padding:14px 10px;overflow-wrap:anywhere;border-bottom:1px solid #e1ebe6}
+.users th {background:#edf5ef;font-size:14px}
+.users th:first-child {width:26%}
+.users th:last-child {width:23%}
+.users .verified {color:#14654b}
+.users .pending {color:#915111}
+.users nav {margin-top:18px}
+@media(max-width:600px) {
+  header {flex-wrap:wrap;gap:8px}
+  header .account {gap:6px}
+  .users {padding:18px}
+  .users h2 {font-size:20px}
+  .users table,.users tbody,.users tr,.users td {display:block}
+  .users thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .users tr {border-top:1px solid #d9e7df;padding:12px 0}
+  .users td {padding:3px 0;border:0}
+  .users td:first-child {font-weight:650}
+}

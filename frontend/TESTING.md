@@ -27,3 +27,11 @@ AWS reported four applied migrations and no pending migrations in production. Th
 A browser test intercepted the registration request and simulated the response to check the return URL and inbox instructions. No production account was created. Actual verification email delivery and the authenticated expense workflow were not tested in production. The two-account tests above ran on preview.
 
 The local suite now includes a seventh test for environment-specific email verification. All seven tests passed.
+
+## Owner directory release
+
+Preview deployment `n32ddjthsx` and production deployment `ltqomixket` use the Astro adapter on AWS Amplify Gen 3. The local suite now has 11 passing tests, including four for the server access check, pagination, response fields and error handling.
+
+Two temporary verified preview users exercised the directory. Only the designated preview owner saw the Admin control and could load both accounts. The API rejected the second account with HTTP 403 and rejected signed-out requests with HTTP 401. Refresh, page reload, mobile layout and sign-out passed. Both test accounts were removed.
+
+Production returned HTTP 200 for the website and HTTP 401 with an empty JSON object and no-store caching for the anonymous directory request. The public bundle contained neither the configured owner ID nor the owner email. Signed-in owner access was exercised in preview only.

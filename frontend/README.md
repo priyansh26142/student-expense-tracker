@@ -10,6 +10,14 @@ The React frontend runs in the browser. Vite bundles it for AWS Amplify Gen 3 Ho
 
 Production requires email verification. Open the link in your email before signing in. Production and preview have separate accounts and expenses. The preview allows self-registration without verifying email addresses. Use sample expenses for demonstrations. This project does not connect to a bank or process payments.
 
+## Owner dashboard
+
+After signing in with the designated verified account, choose **Admin** beside **Sign out**. The read-only directory shows account names, email addresses and verification status, 25 accounts at a time. The window closes when the tab is hidden or after five minutes. It does not grant access to other users' expenses.
+
+Astro serves the React entry page and a server endpoint at `/api/directory`. Each request uses Amplify Auth to validate the session cookie and check email verification and the permanent account ID before invoking the server admin SDK. The endpoint never accepts a client-supplied role or owner ID. Directory responses disallow caching.
+
+The server reads a single verified user ID from the environment-specific Amplify secret `SPENDWISE_OWNER_ID`. Without that setting access is denied. Never commit the ID or place it in a public build variable. Account recreation changes the ID. A new owner requires an explicit secret update and redeployment.
+
 ## Demo
 
 1. Select **Create account**, enter your name and email, and choose a unique password of at least eight characters. For production, verify your email using the link in your inbox.
@@ -30,7 +38,7 @@ npm run build
 aws amplifygen3 local run
 ```
 
-Open the development URL printed by the CLI. The local stack has separate users and data. The CLI supplies the backend URL and publishable key to Vite. A plain Vite build without these values only shows setup guidance.
+Open the development URL printed by the CLI. The local stack has separate users and data. The CLI supplies the backend URL and publishable key to Vite. A standalone build without these values only shows setup guidance.
 
 ## Preview deployment
 

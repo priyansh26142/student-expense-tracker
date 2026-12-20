@@ -15,6 +15,8 @@ SpendWise helps students track spending in Indian rupees. Create an account, ent
 - PostgreSQL assigns the owner from the signed-in session. Row-level security restricts each account to its own expenses.
 - The [database migrations](frontend/migrations) must run together in order. The final migration revokes anonymous access and adds the ownership policy.
 
+The read-only **Admin** directory lists registration and email verification details for the designated verified owner only. See the [server access checks](frontend/README.md#owner-dashboard) for how Astro and Amplify enforce access.
+
 ## Run locally
 
 Use Node.js 24 or newer, npm, AWS CLI v2 with Amplify Gen 3, and Docker. The application and backend configuration are both in [frontend](frontend/).

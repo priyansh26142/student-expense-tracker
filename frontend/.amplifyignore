@@ -5,3 +5,5 @@ amplify-help.txt
 tests/
 .amplify/
 screenshots/
+.astro/
+dist/
