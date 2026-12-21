@@ -13,6 +13,7 @@ import {
 } from "./expenses";
 import "./App.css";
 import Admin from "./Admin.jsx";
+import Analytics from "./Analytics.jsx";
 
 // Capture the one-use reset link before the SDK reads the URL. Drop it from history.
 let recovery = takeResetLink(window);
@@ -236,6 +237,7 @@ function Login({ onLogin, recovery }) {
 }
 
 function Dashboard({ user, onLogout }) {
+  const [analytics, setAnalytics] = useState(false);
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [edit, setEdit] = useState(null);
@@ -337,8 +339,22 @@ function Dashboard({ user, onLogout }) {
         </div>
       </header>
       <main className="dashboard">
-        <small>Student dashboard</small>
-        <h1>Spending overview</h1>
+        <div className="dashboard-heading">
+          <div>
+            <small>Student dashboard</small>
+            <h1>{analytics ? "Spending analytics" : "Spending overview"}</h1>
+          </div>
+          <nav className="view-tabs" aria-label="Dashboard view">
+            <button aria-pressed={!analytics} onClick={() => setAnalytics(false)}>Overview</button>
+            <button disabled={!loaded || busy} aria-pressed={analytics} onClick={() => setAnalytics(true)}>
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 16v-5m6 5V4m6 12V8"/>
+              </svg>
+              Analytics
+            </button>
+          </nav>
+        </div>
+        {analytics ? <Analytics rows={rows} client={client} /> : <>
         <section className="stats">
           <article>
             Total spent<strong>{loaded ? money(total) : "—"}</strong>
@@ -487,6 +503,7 @@ function Dashboard({ user, onLogout }) {
             )}
           </section>
         </div>
+        </>}
       </main>
     </>
   );

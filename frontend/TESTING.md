@@ -49,3 +49,18 @@ The Windows production build, ESLint and 15 Node tests passed. The preview used 
 | Local Amplify and Mailpit | A reset email reached the isolated mail catcher. The new password worked, the old password and reused link failed, and an enrolled account still required a second factor. No external mail delivery was tested. |
 
 All account changes used synthetic identities. The preview tests did not change production or run database migrations.
+
+## Analytics preview • 22 December 2026
+
+AWS preview deployment `ujfnx36zn4` applied one new migration and skipped the four existing migrations. The build and ESLint passed. All 23 Node tests passed, including eight new analytics and export tests.
+
+| Check | Result with synthetic accounts |
+| --- | --- |
+| Browser | Desktop and 390 px mobile views rendered the charts. Switching to November showed ₹1,430 and no December budget. |
+| Categories and average | Eight December purchases totaled ₹1,800. Food led with ₹630.25. The average on 22 December was ₹81.82 over 22 days. |
+| Trends | July through December totals were ₹310, ₹650, ₹1,250, ₹835, ₹1,430 and ₹1,800. December weekly totals were ₹390, ₹600, ₹810 and ₹0. The 14 December bar showed ₹180.25. |
+| Budget | A ₹2,400 limit left ₹600. Changing it to ₹1,500 showed ₹300 over budget. A saved limit persisted after signing in again. Creating, editing and removing a budget succeeded. |
+| CSV | Parsed the actual browser downloads. The month contained 8 rows totaling ₹1,800 and all history contained 13 rows totaling ₹6,275. The description with a comma stayed in one field. Neither file included IDs. |
+| Privacy | The second account could neither read nor change the first account’s expenses or budget. It could set a different limit for the same month. Attempts to supply an owner ID failed. |
+| Cleanup | Removed the synthetic expenses, budgets and both temporary preview users. |
+| Final checks | Signed-out budget access returned HTTP 401. Preview returned to zero accounts, expenses and budgets. The active production deployment, database branch, registration and expense checksums were unchanged. Production had no monthly budget table. |
