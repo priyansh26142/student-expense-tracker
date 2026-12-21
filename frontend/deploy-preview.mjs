@@ -1,5 +1,4 @@
-// Only publish the currently configured preview branch. The repository's
-// Amplify build settings still point to dist rather than Astro's .amplify.
+// Publish a prebuilt Astro package only to the known preview backend.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import process from "node:process";

@@ -8,6 +8,8 @@ SpendWise helps students track spending in Indian rupees. Create an account, ent
 
 **First visit** — Choose **Create account** and open the verification link sent to your inbox. Use an email address you can access. Production has its own users and database, so preview accounts and sample expenses do not carry over.
 
+**Forgot your password?** Select **Forgot password?** on the sign-in page, open the single-use link sent to your account, then choose a new password. An enrolled authenticator is still required after a reset.
+
 ![SpendWise dashboard with sample student expenses](frontend/screenshots/dashboard.png)
 
 ## How it works
@@ -19,7 +21,9 @@ SpendWise helps students track spending in Indian rupees. Create an account, ent
 
 ## Admin dashboard
 
-Only the designated owner with a verified email can open **Admin** beside **Sign out**. The read-only directory shows names, email addresses and verification status for up to 25 accounts per page. The owner can refresh the list. Each student's expenses stay private.
+The designated owner must verify their email and complete **Set up admin MFA** before opening **Admin**. Scan the SpendWise QR code in an authenticator app and store the backup codes privately. This setup is separate from AWS Builder ID.
+
+The read-only directory shows names, email addresses and verification status for up to 25 accounts per page. The owner can refresh the list. Each student's expenses stay private.
 
 The Astro endpoint at `/api/directory` checks the session, email verification and permanent owner ID on every request. The directory closes when the tab is hidden or after five minutes. See [how the server checks access](frontend/README.md#owner-dashboard).
 
@@ -33,7 +37,9 @@ Both screenshots show temporary AWS preview accounts, including one verified add
 
 | Environment | Check | Observed result |
 | --- | --- | --- |
-| Local | Automated tests and lint | All 11 tests passed, including four directory tests. ESLint reported no issues. |
+| Local | Automated tests and lint | All 15 tests passed. ESLint reported no issues. |
+| Local | Password recovery | Mailpit received a reset link. The old password and reused link failed. MFA stayed enabled after reset. |
+| AWS preview | Admin MFA | Password alone and invalid codes failed to unlock the directory. A valid authenticator code worked. A backup code worked once. |
 | AWS preview | Sign-in and expense management | A wrong password was rejected. Added and edited expenses persisted after reload and sign-in. Totals, category filters and deletion worked as expected. |
 | AWS preview | Expense isolation | A second account could neither read nor change the first account's expense. Anonymous requests returned HTTP 401. |
 | AWS preview | Admin access | Only the verified owner saw **Admin** and loaded the directory (HTTP 200). A regular user received HTTP 403. Requests before sign-in and after sign-out returned HTTP 401. |

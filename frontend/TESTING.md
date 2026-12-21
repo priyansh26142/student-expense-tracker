@@ -38,7 +38,7 @@ Production returned HTTP 200 for the website and HTTP 401 with an empty JSON obj
 
 ## Preview security update
 
-The Windows production build, ESLint and 15 Node tests passed. The preview used a prebuilt Astro deployment. The shared app settings still point to frontend/dist, which failed to serve the server routes during the source deployment check.
+The Windows production build, ESLint and 15 Node tests passed. The preview used a prebuilt Astro deployment. The original frontend/dist setting failed to serve the server routes. The corrected Amplify build publishes frontend/.amplify.
 
 | Environment | Observed behavior |
 | --- | --- |
@@ -48,4 +48,4 @@ The Windows production build, ESLint and 15 Node tests passed. The preview used 
 | Browser | The preview login page, Forgot password form and return to sign-in rendered. Signed-in checks used the Amplify SDK and HTTP requests. |
 | Local Amplify and Mailpit | A reset email reached the isolated mail catcher. The new password worked, the old password and reused link failed, and an enrolled account still required a second factor. No external mail delivery was tested. |
 
-All account changes used synthetic identities. No production release or database migration was performed.
+All account changes used synthetic identities. The preview tests did not change production or run database migrations.

@@ -28,9 +28,11 @@ test("enrollment closes other sessions and never remembers a device",async()=>{
   assert.equal(calls.length,2);
 });
 
-test("preview supports TOTP and the production email verification setting stays intact",async()=>{
+test("both environments support authenticators and production keeps email verification",async()=>{
   const config=JSON.parse(await readFile(new URL("../amplify.jsonc",import.meta.url),"utf8"));
   const auth=config.env.preview.backend?.auth??config.backend.auth;
   assert.equal(auth.plugins.twoFactor.enabled,true);
+  assert.equal(config.env.production.backend.auth.plugins.twoFactor.enabled,true);
+  assert.equal(config.deploy.output_directory,".amplify");
   assert.equal(config.env.production.backend.auth.emailAndPassword.requireEmailVerification,true);
 });

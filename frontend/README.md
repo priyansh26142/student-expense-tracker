@@ -12,19 +12,19 @@ Production requires email verification. Open the link in your email before signi
 
 ## Owner dashboard
 
-After signing in with the designated verified account, choose **Admin** beside **Sign out**. The read-only directory shows account names, email addresses and verification status, 25 accounts at a time. The window closes when the tab is hidden or after five minutes. It does not grant access to other users' expenses.
+After enrolling MFA and signing in with the designated verified account, choose **Admin** beside **Sign out**. The read-only directory shows account names, email addresses and verification status, 25 accounts at a time. The window closes when the tab is hidden or after five minutes. It does not grant access to other users' expenses.
 
-Astro serves the React entry page and a server endpoint at `/api/directory`. Each request uses Amplify Auth to validate the session cookie and check email verification and the permanent account ID before invoking the server admin SDK. The endpoint never accepts a client-supplied role or owner ID. Directory responses disallow caching.
+Astro serves the React entry page and a server endpoint at `/api/directory`. Each request uses Amplify Auth to validate the session cookie and check email verification, authenticator enrollment and the permanent account ID before invoking the server admin SDK. The endpoint never accepts a client-supplied role or owner ID. Directory responses disallow caching.
 
 The server reads a single verified user ID from the environment-specific Amplify secret `SPENDWISE_OWNER_ID`. Without that setting access is denied. Never commit the ID or place it in a public build variable. Account recreation changes the ID. A new owner requires an explicit secret update and redeployment.
 
-## Password recovery and admin MFA on preview
+## Password recovery and admin MFA
 
 Sign in with a SpendWise account, separate from AWS Builder ID. Use **Forgot password?** to request a single-use link. After a reset, sign in with the new password and the enrolled second factor, if any. The app removes reset tokens from the address bar and does not log them.
 
 A verified owner sees **Set up admin MFA** before the directory becomes available. Enter the current SpendWise password, scan the QR code with an authenticator app, save the backup codes securely and enter a six-digit code. Enrollment closes other sessions. Later sign-ins accept an authenticator code or a single-use backup code. The server checks verified ownership and MFA enrollment for each directory request. Never share the QR code, manual setup key or recovery codes.
 
-The temporary preview owner was removed after testing. The directory stays closed without a designated owner. Preview and production accounts are separate. Before any future production release, explicitly enable the twoFactor plugin in the production auth override while preserving email verification, and verify the hosting output setting. The current live app and owner have not been migrated.
+The temporary preview owner was removed after testing. The directory stays closed without a designated owner. Preview and production accounts are separate. Production requires verified email and uses the existing owner ID. Publishing does not enroll the owner automatically.
 
 
 ## Demo
@@ -51,7 +51,7 @@ Open the development URL printed by the CLI. The local stack has separate users 
 
 ## Preview deployment
 
-The preview command checks the existing preview branch, runs tests and lint, builds with its public backend configuration and uploads the .amplify package. This avoids the shared dist setting. On Windows, build.mjs limits the Astro adapter dependency trace to this standalone project. Recheck that workaround when updating adapter-astro.
+The preview command checks the existing preview branch, runs tests and lint, builds with its public backend configuration and uploads the .amplify package. The GitHub production build runs npm ci and npm run build under frontend and publishes the .amplify directory. On Windows, build.mjs limits the Astro adapter dependency trace to this standalone project. Recheck that workaround when updating adapter-astro.
 
 With credentials for the project account in ap-south-1, run these commands from the same folder.
 

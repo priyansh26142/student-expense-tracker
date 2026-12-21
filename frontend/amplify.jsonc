@@ -8,6 +8,11 @@
             "enabled": true,
             "requireEmailVerification": true
           },
+          "plugins": {
+            "twoFactor": {
+              "enabled": true
+            }
+          },
           "appName": "SpendWise"
         }
       }
