@@ -63,9 +63,9 @@ aws amplifygen3 migration list --env preview
 
 Keep the entire ordered migration history. The fourth migration revokes the original anonymous permissions and restricts access to the signed-in owner. Apply all migrations before using the app. Never modify applied migrations. Keep local state, secret files and credentials out of version control.
 
-## Spending analytics on AWS preview
+## Spending analytics
 
-Open **Analytics** beside **Overview** after signing in to the [preview](https://preview-lzf5--spendwise-expense-tracker.amplify.app). Choose a month with the arrows or dropdown. All views use your own recorded expenses, including purchases beyond the first page of the history.
+Open **Analytics** beside **Overview** after signing in to [SpendWise](https://spendwise-expense-tracker.amplify.app). Choose a month with the arrows or dropdown. All views use your own recorded expenses, including purchases beyond the first page of the history.
 
 - The ring chart groups spending by category. Select a category in the legend to highlight it.
 - Monthly shows six calendar months ending in the selected month. Weekly uses Monday through Sunday within that month. Daily includes dates with no expenses. Select a bar to see the amount.
@@ -73,4 +73,4 @@ Open **Analytics** beside **Overview** after signing in to the [preview](https:/
 - Set a positive monthly budget in rupees. Editing or removing a budget leaves expenses unchanged. The database keeps a separate limit per account and month under row-level security.
 - Download a UTF-8 CSV for the selected month or all expenses. The file contains date, category, description and amount in INR. Keep downloaded files private.
 
-The fifth migration creates only the monthly budget table and its access rules. This branch targets preview. Production still uses the previous schema and release.
+The fifth migration creates the monthly budget table and its access rules. Both preview and production have all five migrations. For releases that change the database, verify the migration list and ledger before and after deployment. The analytics release used a clean prebuilt Astro package from the tracked frontend tree, with the production backend configuration and migration files.

@@ -64,3 +64,15 @@ AWS preview deployment `ujfnx36zn4` applied one new migration and skipped the fo
 | Privacy | The second account could neither read nor change the first account’s expenses or budget. It could set a different limit for the same month. Attempts to supply an owner ID failed. |
 | Cleanup | Removed the synthetic expenses, budgets and both temporary preview users. |
 | Final checks | Signed-out budget access returned HTTP 401. Preview returned to zero accounts, expenses and budgets. The active production deployment, database branch, registration and expense checksums were unchanged. Production had no monthly budget table. |
+
+## Production analytics release • 22 December 2026
+
+Deployment `vsjz81z5i4` published a clean build of `f3ca533` to the existing Amplify production branch. The deploy applied only the monthly budget migration. AWS reported five applied and zero pending. All five SQL definitions matched the database ledger by checksum. The following GitHub documentation commit used `[skip amplify]` to avoid a second build.
+
+- A clean install, all 23 tests, ESLint and the Astro production build passed. The public site, scripts, stylesheet and health endpoint returned HTTP 200.
+- The temporary verified account started with no visible purchases or budgets. A signed-in non-owner received HTTP 403 from the directory. Anonymous requests to the directory, expenses and budgets returned HTTP 401. The existing owner session still showed Admin.
+- The six-month sample covered 13 synthetic purchases. December had eight entries totaling ₹1,800. Food was ₹630.25. The daily average was ₹81.82 through 22 December. The 14 December bar showed ₹180.25 and the weekly totals were ₹390, ₹600, ₹810 and ₹0.
+- Expenses and the ₹2,400 budget persisted after a fresh test sign-in. The dashboard showed ₹600 left. Lowering the limit to ₹1,500 showed ₹300 over budget and 120% spent.
+- The production browser downloads contained 8 monthly rows totaling ₹1,800 and 13 full-history rows totaling ₹6,275. Both contained only date, category, description and INR amount.
+- Both tables had row-level security, owner checks and no anonymous access. The separate Amplify catalog and security lint reported zero findings. The optional PL/pgSQL check was unavailable. The public schema contained no PL/pgSQL functions.
+- Cleanup removed the temporary account, all 13 test purchases and its budget. The original production branch, registration checksums and expense checksums matched the baseline. No budget rows remained.
