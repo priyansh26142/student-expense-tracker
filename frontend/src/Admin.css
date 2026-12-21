@@ -29,3 +29,11 @@
   .users td {padding:3px 0;border:0}
   .users td:first-child {font-weight:650}
 }
+
+.enroll {width:min(480px,94vw)}
+.enroll svg {margin:auto;max-width:100%}
+.enroll summary {cursor:pointer}
+.enroll code {overflow-wrap:anywhere}
+.backup-list {display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#edf5ef;padding:14px;border-radius:10px}
+.enroll .saved input {display:inline-block;width:auto;margin-right:6px}
+.auth > .link {margin:9px 0}

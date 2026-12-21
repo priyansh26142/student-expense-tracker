@@ -1,3 +1,4 @@
+import Enroll from "./Enroll.jsx";
 import { useEffect, useRef, useState } from "react";
 import "./Admin.css";
 
@@ -13,17 +14,21 @@ async function requestDirectory(query, signal) {
   return response.json();
 }
 
-export default function Admin({disabled}) {
-  const [allowed, setAllowed] = useState(false);
+export default function Admin({disabled, auth}) {
+  const [access, setAccess] = useState(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
     requestDirectory("check=1", abort.signal)
-      .then(data => setAllowed(data.allowed === true))
-      .catch(() => { if (!abort.signal.aborted) setAllowed(false); });
+      .then(data => setAccess(data))
+      .catch(() => { if (!abort.signal.aborted) setAccess(null); });
     return () => abort.abort();
   }, []);
-  if (!allowed) return null;
+  if (access?.enroll) return <>
+    <button className="light" disabled={disabled} onClick={()=>setOpen(true)}>Set up admin MFA</button>
+    {open && <Enroll auth={auth} close={()=>setOpen(false)} />}
+  </>;
+  if (!access?.allowed) return null;
   return <>
     <button className="light" disabled={disabled} onClick={()=>setOpen(true)}>Admin</button>
     {open && <Directory close={()=>setOpen(false)} />}

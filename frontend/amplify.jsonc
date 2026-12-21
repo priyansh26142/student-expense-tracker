@@ -21,9 +21,14 @@
   },
   "backend": {
     "auth": {
-      "appName": "spendwise-expense-tracker",
+      "appName": "SpendWise",
       "emailAndPassword": {
         "enabled": true
+      },
+      "plugins": {
+        "twoFactor": {
+          "enabled": true
+        }
       }
     }
   }

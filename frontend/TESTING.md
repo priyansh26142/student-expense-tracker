@@ -35,3 +35,17 @@ Preview deployment `n32ddjthsx` and production deployment `ltqomixket` use the A
 Two temporary verified preview users exercised the directory. Only the designated preview owner saw the Admin control and could load both accounts. The API rejected the second account with HTTP 403 and rejected signed-out requests with HTTP 401. Refresh, page reload, mobile layout and sign-out passed. Both test accounts were removed.
 
 Production returned HTTP 200 for the website and HTTP 401 with an empty JSON object and no-store caching for the anonymous directory request. The public bundle contained neither the configured owner ID nor the owner email. Signed-in owner access was exercised in preview only.
+
+## Preview security update
+
+The Windows production build, ESLint and 15 Node tests passed. The preview used a prebuilt Astro deployment. The shared app settings still point to frontend/dist, which failed to serve the server routes during the source deployment check.
+
+| Environment | Observed behavior |
+| --- | --- |
+| AWS preview | A verified temporary owner could enroll using an authenticator. Directory requests were blocked before setup. The prior signed-in session was revoked and the enrolled owner could load and refresh the directory. |
+| AWS preview | Password alone returned a challenge. An incorrect code failed, a correct code finished sign-in, and a backup code worked only once. A regular student received 403. Signed-out requests received 401 during owner testing. |
+| AWS preview | Test expenses could be added, updated and deleted. Changes persisted across sign-in. A second account could neither access nor change the test row. |
+| Browser | The preview login page, Forgot password form and return to sign-in rendered. Signed-in checks used the Amplify SDK and HTTP requests. |
+| Local Amplify and Mailpit | A reset email reached the isolated mail catcher. The new password worked, the old password and reused link failed, and an enrolled account still required a second factor. No external mail delivery was tested. |
+
+All account changes used synthetic identities. No production release or database migration was performed.

@@ -1,3 +1,4 @@
+import { takeResetLink } from "./security.js";
 import { useEffect, useState } from "react";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import {
@@ -13,6 +14,8 @@ import {
 import "./App.css";
 import Admin from "./Admin.jsx";
 
+// Capture the one-use reset link before the SDK reads the URL. Drop it from history.
+let recovery = takeResetLink(window);
 const url = import.meta.env.AMPLIFY_BACKEND_URL;
 const key = import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
 const client =
@@ -40,60 +43,92 @@ function Brand() {
   );
 }
 
-function Login({ onLogin }) {
-  const [signup, setSignup] = useState(false);
+function clearRecovery() { recovery = null; }
+function Login({ onLogin, recovery }) {
+  const [mode, setMode] = useState(recovery ? (recovery.token ? "reset" : "invalid") : "login");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const signup = mode === "signup";
+  const challenge = mode === "totp" || mode === "backup";
+  const titles = {
+    login: ["Welcome back", "Sign in to view your expenses.", "Sign in"],
+    signup: ["Create your account", "Start tracking your spending.", "Create account"],
+    forgot: ["Forgot your password?", "Enter the email you use for SpendWise.", "Send reset link"],
+    sent: ["Check your inbox", "If this address has an account, look for a reset link in your inbox or spam folder. The link expires in an hour."],
+    reset: ["Choose a password", "Use a new password with at least 8 characters.", "Reset password"],
+    done: ["Password updated", "Sign in with your new password. Your existing authenticator still applies."],
+    invalid: ["Link unavailable", "The reset link is invalid or has expired. Request a new one."],
+    totp: ["Verify your sign-in", "Enter the six-digit code for SpendWise from your authenticator app.", "Verify code"],
+    backup: ["Use a backup code", "Enter one unused SpendWise recovery code.", "Verify backup code"],
+  };
+  const [title, subtitle, action] = titles[mode];
+  function show(next) {
+    if (recovery) clearRecovery();
+    setMessage("");
+    setMode(next);
+  }
   async function submit(event) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const fields = new FormData(form);
-    const email = fields.get("email").trim();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    const email = fields.get("email")?.trim();
     const password = fields.get("password");
     const name = fields.get("name")?.trim();
     if (signup && !name) return setMessage("Enter your name.");
+    if (mode === "reset" && fields.get("repeat") !== password)
+      return setMessage("The two passwords must match.");
     setBusy(true);
     setMessage("");
     try {
-      const { data, error } = signup
-        ? await client.auth.signUp.email({
-            email,
-            password,
-            name,
-            callbackURL: window.location.origin + "/",
-          })
-        : await client.auth.signIn.email({ email, password });
-      if (error) throw error;
-      if (data.session?.user) onLogin(data.session.user);
-      else {
-        form.reset();
-        setSignup(false);
-        setMessage(
-          "Check your inbox and spam folder for the SpendWise verification link. Open it before signing in. If you already verified your email, sign in below.",
-        );
+      const auth = client.auth;
+      if (mode === "forgot") {
+        const { error } = await auth.requestPasswordReset({email, redirectTo: window.location.origin + "/"});
+        if (error) throw error;
+        return show("sent");
       }
+      if (mode === "reset") {
+        const { error } = await auth.resetPassword({token: recovery.token, newPassword: password});
+        if (error) throw error;
+        return show("done");
+      }
+      let response;
+      if (challenge) {
+        const input = { code: fields.get("code").trim(), trustDevice: false };
+        response = mode === "backup"
+          ? await auth.twoFactor.verifyBackupCode(input)
+          : await auth.twoFactor.verifyTotp(input);
+      } else {
+        response = signup
+          ? await auth.signUp.email({email, password, name, callbackURL: window.location.origin + "/"})
+          : await auth.signIn.email({email, password});
+      }
+      const { data, error } = response;
+      if (error) throw error;
+      if (data?.twoFactorRedirect) return show("totp");
+      if (data?.session?.user) return onLogin(data.session.user);
+      if (signup) {
+        show("login");
+        setMessage("Check your inbox and spam folder for the SpendWise verification link. Open it before signing in.");
+      } else setMessage("Sign in again to start a new session.");
     } catch (e) {
+      if (mode === "reset" && /INVALID_TOKEN|TOKEN_EXPIRED|INVALID_RESET_TOKEN/.test(e.code || "")) return show("invalid");
+      if (e.status === 429) return setMessage("Too many attempts. Please wait and try again.");
+      if (challenge) return setMessage("Code not accepted. Try a fresh code or sign in again.");
+      if (mode === "reset") return setMessage("Could not reset the password. Check the password or request a new link.");
+      if (mode === "forgot") return setMessage("Unable to request a link right now. Please try again later.");
       const reasons = {
         INVALID_EMAIL_OR_PASSWORD: "Incorrect email or password.",
-        USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-          "This email is registered. Try signing in.",
+        USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email is registered. Try signing in.",
         PASSWORD_TOO_SHORT: "Use at least 8 characters.",
         INVALID_EMAIL: "Enter a valid email address.",
-        EMAIL_NOT_VERIFIED:
-          "Check your inbox and spam folder. Open the verification link before signing in.",
+        EMAIL_NOT_VERIFIED: "Open the verification link in your inbox before signing in.",
       };
-      setMessage(
-        e.status === 429
-          ? "Too many attempts. Try again in a minute."
-          : reasons[e.code] ||
-              (e.status === 401
-                ? "Incorrect email or password."
-                : "Could not connect or complete the request. Please try again."),
-      );
+      setMessage(reasons[e.code] || (e.status === 401 ? "Incorrect email or password." : "Could not complete the request. Please try again."));
     } finally {
       setBusy(false);
     }
   }
+
   return (
     <main className="login">
       <section className="intro">
@@ -164,62 +199,38 @@ function Login({ onLogin }) {
         </svg>
       </section>
       <section className="auth">
-        <h2>{signup ? "Create your account" : "Welcome back"}</h2>
-        <p>
-          {signup
-            ? "Start tracking your spending."
-            : "Sign in to view your expenses."}
-        </p>
-        <form onSubmit={submit}>
-          {signup && (
-            <label>
-              Name
-              <input required name="name" autoComplete="name" maxLength="60" />
-            </label>
-          )}
-          <label>
-            Email address
-            <input
-              required
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-            />
-          </label>
-          <label>
-            Password
-            <input
-              required
-              name="password"
-              type="password"
-              minLength={signup ? 8 : 1}
-              maxLength="128"
-              placeholder={
-                signup ? "At least 8 characters" : "Enter your password"
-              }
-              autoComplete={signup ? "new-password" : "current-password"}
-            />
-          </label>
+        <h2>{title}</h2>
+        <p role="status">{subtitle}</p>
+        {action && <form key={mode} onSubmit={submit}>
+          {signup && <label>Name<input required name="name" autoComplete="name" maxLength="60" /></label>}
+          {(signup || mode === "login" || mode === "forgot") &&
+            <label>Email address<input required type="email" name="email" placeholder="you@example.com" autoComplete="email" /></label>}
+          {(signup || mode === "login" || mode === "reset") &&
+            <label>{mode === "reset" ? "New password" : "Password"}
+              <input required name="password" type="password" minLength={mode === "login" ? 1 : 8}
+                maxLength="128" placeholder={mode === "login" ? "Enter your password" : "At least 8 characters"}
+                autoComplete={mode === "login" ? "current-password" : "new-password"} />
+            </label>}
+          {mode === "reset" && <label>Confirm password<input required type="password" name="repeat" autoComplete="new-password" maxLength="128"/></label>}
+          {challenge && <label>{mode === "totp" ? "Authenticator code" : "Backup code"}
+            <input name="code" required autoComplete="one-time-code" inputMode={mode === "totp" ? "numeric" : "text"}
+              pattern={mode === "totp" ? "[0-9]{6}" : undefined} maxLength={mode === "totp" ? 6 : 100} />
+          </label>}
           {message && <div role="alert">{message}</div>}
-          <button disabled={busy}>
-            {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
-          </button>
-        </form>
-        <p>
-          {signup ? "Already registered?" : "New to SpendWise?"}{" "}
-          <button
-            className="link"
-            disabled={busy}
-            onClick={() => {
-              setSignup(!signup);
-              setMessage("");
-            }}
-          >
-            {signup ? "Sign in" : "Create account"}
+          <button disabled={busy}>{busy ? "Please wait…" : action}</button>
+        </form>}
+        {mode === "login" && <button className="link" disabled={busy} onClick={()=>show("forgot")}>Forgot password?</button>}
+        {challenge && <button className="link" disabled={busy} onClick={()=>show(mode === "totp" ? "backup" : "totp")}>
+          {mode === "totp" ? "Use a backup code" : "Use authenticator instead"}</button>}
+        {(mode === "invalid" || mode === "reset" || mode === "sent") &&
+          <button className="link" disabled={busy} onClick={()=>show("forgot")}>Request a new link</button>}
+        <p>{signup ? "Already registered? " : mode === "login" ? "New to SpendWise? " : ""}
+          <button className="link" disabled={busy} onClick={()=>show(mode === "login" ? "signup" : "login")}>
+            {mode === "login" ? "Create account" : "Back to sign in"}
           </button>
         </p>
       </section>
+
     </main>
   );
 }
@@ -319,7 +330,7 @@ function Dashboard({ user, onLogout }) {
         <Brand />
         <div className="account">
           <span>{user.email}</span>
-          <Admin disabled={busy} />
+          <Admin auth={client.auth} disabled={busy} />
           <button className="light" disabled={busy} onClick={signOut}>
             Sign out
           </button>
@@ -485,7 +496,7 @@ export default function App() {
   const [user, setUser] = useState(undefined);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!client) return;
+    if (!client || recovery) return;
     let active = true;
     client.auth
       .getSession()
@@ -514,10 +525,10 @@ export default function App() {
         <button onClick={() => location.reload()}>Retry</button>
       </p>
     );
-  if (user === undefined) return <p className="empty">Checking sign-in…</p>;
+  if (user === undefined && !recovery) return <p className="empty">Checking sign-in…</p>;
   return user ? (
     <Dashboard user={user} onLogout={() => setUser(null)} />
   ) : (
-    <Login onLogin={setUser} />
+    <Login recovery={recovery} onLogin={setUser} />
   );
 }

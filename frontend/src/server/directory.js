@@ -23,9 +23,11 @@ export async function directory(request, { owner, authenticate, list }) {
     const { data, error } = await authenticate();
     const user = data?.user;
     if (error || !user?.id) return reply(401);
-    const allowed = user.id === owner && user.emailVerified === true;
+    const verifiedOwner = user.id === owner && user.emailVerified === true;
+    // Only the managed auth service can assert enrollment. Never trust a client flag.
+    const allowed = verifiedOwner && user.twoFactorEnabled === true;
     const params = new URL(request.url).searchParams;
-    if (params.get("check") === "1") return reply(200, { allowed });
+    if (params.get("check") === "1") return reply(200, verifiedOwner && !allowed ? {allowed:false, enroll:true} : {allowed});
     if (!allowed) return reply(403);
     const page = params.get("page") ?? "0";
     if (!/^(0|[1-9][0-9]{0,6})$/.test(page)) return reply(400);

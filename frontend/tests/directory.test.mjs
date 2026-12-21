@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {directory} from "../src/server/directory.js";
 
-const user = { id: "owner", emailVerified:true };
+const user = { id: "owner", emailVerified:true, twoFactorEnabled:true };
 const req = (query = "", site="same-origin") => new Request("https://example.org/api/directory"+query,
   {method:"POST",headers:{"X-SpendWise":"directory","Sec-Fetch-Site":site}});
 const session = u => async()=>({data:{user:u}});
@@ -39,4 +39,15 @@ test("backend failures expose no details",async()=>{
   const r=await directory(req(),{owner:"owner",authenticate:session(user),list:()=>{throw Error("private") }});
   assert.equal(r.status,503);
   assert.deepEqual(await r.json(),{});
+});
+
+test("an unenrolled owner can set up MFA but cannot list users", async()=>{
+  for(const flag of [undefined, null, false, "true"]) {
+    const deps={owner:"owner",authenticate:session({...user,twoFactorEnabled:flag})};
+    assert.deepEqual(await (await directory(req("?check=1"),deps)).json(),{allowed:false,enroll:true});
+    assert.equal((await directory(req("?twoFactorEnabled=true"),deps)).status,403);
+  }
+  for(const who of [{...user,id:"student"}, {...user,emailVerified:false}]) {
+    assert.deepEqual(await (await directory(req("?check=1"),{owner:"owner",authenticate:session(who)})).json(),{allowed:false});
+  }
 });
