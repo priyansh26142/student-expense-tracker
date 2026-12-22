@@ -1,6 +1,6 @@
 # SpendWise admin activity and feedback
 
-This feature is on the local feature/admin-activity branch. No cloud environment was changed.
+This feature is on the local feature/admin-activity branch and AWS preview. Production remains on its existing release.
 
 ## What users see
 
@@ -38,4 +38,13 @@ node tests/activity-postgres.mjs $tools
 
 Local results included 30 passing Node tests, lint and an Astro build with placeholder local backend configuration. In-memory SQL checks covered access denial for both client roles, daily deduplication, slot replacement, date windows, retention and feedback. A separate Chrome smoke test used simulated sessions and data with the compiled frontend and actual request handlers. It checked desktop and 375 px layouts, consent, feedback retry, plain-text rendering, admin tabs and failed refresh.
 
-Before any production release, test a separate Amplify preview with temporary accounts. Verify actual hosted session cookies, service-role SQL permissions, the deployment migration, and cross-account access. The local simulations do not establish these cloud results.
+## AWS preview verification on 22 December 2026
+
+[Open preview](https://preview-lzf5--spendwise-expense-tracker.amplify.app). Source 98f51b9 passed 30 tests, lint and the Astro build. Deployment t1mo8039nz applied one migration and skipped five. Deployment 55f0sj70mw used a temporary preview owner, and ei9cvh4rze restored the original unset owner with the same frontend. The admin tabs are therefore unavailable after cleanup. Preview and production use separate accounts and databases.
+
+- A regular test user declined sharing and sent feedback. Updating a 3/5 rating to 5/5 replaced the earlier response. The admin response contained only rating, comment and date. Invalid ratings and mismatched account submissions failed.
+- No visit appeared before opt-in. Refreshing on the same day produced a single visit. Opting out persisted across reloads. The initial report withheld a retention percentage until enough history existed.
+- Synthetic dates for just the two temporary users gave DAU 1, WAU 1 and MAU 2. One of the two earlier accounts returned, so retention was 50%. These are test figures. Chrome showed 14 day markers on desktop and at 375 px with no horizontal overflow.
+- Signed-out, student and unenrolled owner sessions could not read either report. The verified temporary owner enrolled an authenticator, then signed in again and completed MFA. The directory responses prohibited caching. Both new tables had row-level security. Neither anonymous nor authenticated roles held direct table permissions or execute access to the reporting and visit functions. Amplify automatic SQL lint did not run because its local PostgreSQL tool was unavailable.
+- A synthetic expense and budget persisted after reload. The owner dashboard did not inherit them. Cleanup removed both temporary accounts, six activity rows, one response, one expense and one budget. All new tables were empty. The existing preview registration checksum matched the baseline.
+- The restored preview served the same compiled entry script as the tested package. The health endpoint returned 200, six migrations appeared in the ledger and signed-out requests returned no data. Production still served vsjz81z5i4 on the same branch with unchanged registration, expense and budget checksums. No new analytics tables appeared in production. Registration checksums covered IDs, names, emails and verification flags only.
