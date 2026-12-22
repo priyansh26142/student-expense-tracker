@@ -48,6 +48,18 @@ Only the designated owner with a verified email can start **Set up admin MFA**. 
 
 On subsequent sign-ins, the owner enters an authenticator code or uses a one-time backup code. The [Astro endpoint](frontend/src/pages/api/directory.js) validates the session on each request. Its [authorization check](frontend/src/server/directory.js) requires a verified email, a permanent user ID matching the configured owner and active MFA enrollment. A different account with MFA still cannot open the directory.
 
+### Activity and feedback
+
+Open **Admin**, then **Activity** or **Feedback**. Both reports use the same verified owner and MFA checks as the directory. Activity counts distinct accounts that opted in today, over the last seven days and over the last 30 days, all in India time. The chart covers 14 days. Weekly retention compares two complete seven-day periods ending yesterday. The rate stays blank until there is enough history and at least one eligible account.
+
+![Activity dashboard with two synthetic accounts and one returning user in AWS preview](docs/images/admin-activity-preview.png)
+
+Students can choose **Give feedback or change activity sharing** below the dashboard. Sharing starts off and applies to the signed-in account on this browser. Feedback works with sharing off. A new rating and optional comment replace the previous response. The admin list omits names and emails. Avoid including private details in comments.
+
+<img src="docs/images/admin-feedback-preview.png" alt="Feedback from a temporary preview user" width="45%">
+
+The screenshots use synthetic AWS preview data. See [how visits and retention work](frontend/ACTIVITY.md) and [production checks](frontend/TESTING.md#production-activity-and-feedback).
+
 ### Registered users
 
 The owner can review names, email addresses and verification status, refresh the list and browse 25 accounts per page. The directory is read-only and grants no additional access to student expenses. It closes after five minutes or when the tab is hidden. Responses carry a `no-store` cache policy.
@@ -65,6 +77,8 @@ These checks govern access through SpendWise. AWS identities with sufficient [ba
 The [project report](docs/SpendWise-AWS-Project-Report.pdf) and slides predate analytics. Page 3 of the report covers the architecture and pages 7–10 cover recovery, MFA, the directory and earlier test results.
 
 ## Testing results
+
+The [activity and feedback release](frontend/TESTING.md#production-activity-and-feedback) passed 30 automated tests. The live browser check covered consent, feedback replacement, access restrictions and expense and budget persistence after signing in again.
 
 The analytics release on 22 December 2026 used [application commit f3ca533](https://github.com/priyansh26142/student-expense-tracker/commit/f3ca53311b702475f18d15c270396df2511e02ba) and production deployment `vsjz81z5i4`. The table includes the earlier account security checks.
 

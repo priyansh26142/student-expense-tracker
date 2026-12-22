@@ -76,3 +76,14 @@ Deployment `vsjz81z5i4` published a clean build of `f3ca533` to the existing Amp
 - The production browser downloads contained 8 monthly rows totaling ₹1,800 and 13 full-history rows totaling ₹6,275. Both contained only date, category, description and INR amount.
 - Both tables had row-level security, owner checks and no anonymous access. The separate Amplify catalog and security lint reported zero findings. The optional PL/pgSQL check was unavailable. The public schema contained no PL/pgSQL functions.
 - Cleanup removed the temporary account, all 13 test purchases and its budget. The original production branch, registration checksums and expense checksums matched the baseline. No budget rows remained.
+
+## Production activity and feedback
+
+Amplify deployment **z2e4bsvcuj** published a clean build of [de9d825](https://github.com/priyansh26142/student-expense-tracker/commit/de9d8250c91def4e253411eb058973b5ac603745) on 22 December 2026. It used the preview-tested application from 98f51b9. The deployment applied only the new migration, skipped the existing five and retained the production branch. All six SQL definitions matched the ledger. The live entry script and stylesheet matched the package and the site and backend health check returned HTTP 200.
+
+- A clean install, all 30 Node tests, ESLint, in-memory PostgreSQL checks, SDK transport checks and the Astro build passed.
+- One temporary verified production account declined tracking and submitted two ratings. Only its latest response remained. Opting in recorded a visit, reloading kept one visit for the day and opting out persisted across reloads. The aggregate query included the visit and returned 14 daily entries.
+- Signed-out requests for activity and feedback returned 401. An ordinary account received 403 from both reports. Invalid ratings and a mismatched account request failed. The live auth configuration and owner setting matched the previous release. Positive owner access with MFA and synthetic retention history were tested in [preview](ACTIVITY.md), without changing the production owner.
+- Both new tables had row-level security. Anonymous and authenticated client roles lacked direct table privileges and permission to execute either reporting or visit routine. These were direct database checks. Automatic Amplify SQL lint did not run because the local PostgreSQL tool was unavailable.
+- The mobile layout fit at 375 px. A ₹73.25 sample expense and ₹500 budget persisted after signing out and back in. The balance was ₹426.75 and the monthly CSV contained just the sample expense.
+- Cleanup removed the temporary account and only its activity, feedback, expense and budget rows. Before and after counts and checksums matched for the original registrations (ID, name, email and verification flag), full expense records and full budget records. Neither new table retained test data.

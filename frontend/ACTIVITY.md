@@ -1,6 +1,6 @@
 # SpendWise admin activity and feedback
 
-This feature is on the local feature/admin-activity branch and AWS preview. Production remains on its existing release.
+The feature runs on [SpendWise](https://spendwise-expense-tracker.amplify.app) and AWS preview. See the [production verification record](TESTING.md#production-activity-and-feedback).
 
 ## What users see
 
