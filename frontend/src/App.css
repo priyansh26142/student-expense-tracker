@@ -181,7 +181,7 @@ header {
   padding: 17px max(5%, calc((100% - 1080px) / 2));
   border-bottom: 1px solid #dae5df;
 }
-.account span {
+.account > span {
   max-width: 35vw;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -285,7 +285,7 @@ header {
   .intro p,
   .art,
   .intro small,
-  .account span {
+  .account > span {
     display: none;
   }
   .auth {

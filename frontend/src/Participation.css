@@ -1,0 +1,36 @@
+.participation {margin:24px 0;font-size:14px}
+.participation-choice {display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.participation-choice p {flex:1 1 320px}
+.participation summary {cursor:pointer;color:#17614d;font-weight:650}
+.participation details[open] {max-width:640px;padding:20px;background:white;border:1px solid #dce6e0;border-radius:16px}
+.participation .share-choice {display:flex;gap:8px;align-items:center;margin:18px 0 5px}
+.share-choice input {width:18px;height:18px;margin:0;accent-color:#17614d}
+.participation textarea {width:100%;display:block;padding:12px;margin-top:6px;resize:vertical;font:400 16px system-ui;color:inherit;border:1px solid #d4ded9;border-radius:10px}
+
+.users .admin-tabs {width:fit-content;margin:16px 0;flex-wrap:wrap}
+.admin-tabs button {padding:9px 13px}
+.users p,.feedback-feed time {font-size:14px}
+.users .stats {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.users .stats article {padding:16px;grid-column:auto}
+.users h3 {font-size:17px;margin:20px 0 6px}
+.usage {font-variant-numeric:tabular-nums}
+.usage-chart {height:136px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;padding:0;margin:8px 0}
+.usage-chart li {display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:13px}
+.usage-chart b {font-size:12px;overflow-wrap:anywhere;max-width:100%}
+.usage-bar {width:78%;background:#84bea9;border-radius:4px 4px 0 0}
+.usage-chart li:last-child .usage-bar {background:#17483d}
+.sr-day {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.usage .line {font-size:12px;color:#526861;margin-bottom:5px}
+.retained {display:inline-block;font-size:23px;color:#14654b;margin-right:6px}
+.feedback-feed article {border-top:1px solid #e1ebe6;padding:16px 0}
+.feedback-feed article .line {margin:0 0 6px}
+.feedback-feed p {overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:600px) {
+  .users .stats {gap:5px}
+  .users .stats article {font-size:12px;border-radius:10px;padding:10px}
+  .users .stats article {display:flex;flex-direction:column;justify-content:space-between}
+  .users .stats article strong {font-size:22px}
+  .admin-tabs button {padding:9px;font-size:13px}
+  .usage-chart {gap:2px}
+  .usage-chart li,.usage-chart b {font-size:10px}
+}

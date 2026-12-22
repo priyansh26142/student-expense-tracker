@@ -13,6 +13,7 @@ import {
 } from "./expenses";
 import "./App.css";
 import Admin from "./Admin.jsx";
+import Participation from "./Participation.jsx";
 import Analytics from "./Analytics.jsx";
 
 // Capture the one-use reset link before the SDK reads the URL. Drop it from history.
@@ -504,6 +505,7 @@ function Dashboard({ user, onLogout }) {
           </section>
         </div>
         </>}
+        <Participation key={user.id} account={user.id} />
       </main>
     </>
   );

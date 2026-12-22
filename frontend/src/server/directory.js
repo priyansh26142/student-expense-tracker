@@ -1,23 +1,11 @@
+import { permitted, reply } from "./requests.js";
+import { activityReport, feedbackPage } from "./participation.js";
+
 const pageSize = 25;
 
-function reply(status, body = {}) {
-  return Response.json(body, {
-    status,
-    headers: {
-      "Cache-Control": "private, no-store, max-age=0",
-      "X-Content-Type-Options": "nosniff",
-      "Cross-Origin-Resource-Policy": "same-origin",
-      "Vary": "Cookie",
-    },
-  });
-}
-
 // Revalidate every request, including page changes. No identity comes from the form.
-export async function directory(request, { owner, authenticate, list }) {
-  if (request.method !== "POST" || request.headers.get("X-SpendWise") !== "directory"
-      || (request.headers.has("Sec-Fetch-Site") && request.headers.get("Sec-Fetch-Site") !== "same-origin")) {
-    return reply(403);
-  }
+export async function directory(request, { owner, authenticate, list, service }) {
+  if (!permitted(request, "directory")) return reply(403);
   try {
     if (!owner) return reply(403);
     const { data, error } = await authenticate();
@@ -31,6 +19,10 @@ export async function directory(request, { owner, authenticate, list }) {
     if (!allowed) return reply(403);
     const page = params.get("page") ?? "0";
     if (!/^(0|[1-9][0-9]{0,6})$/.test(page)) return reply(400);
+    const view = params.get("view") ?? "users";
+    if (view === "activity") return await activityReport(service());
+    if (view === "feedback") return await feedbackPage(service(), Number(page), pageSize);
+    if (view !== "users") return reply(400);
     const result = await list({
       limit: pageSize,
       offset: Number(page) * pageSize,
