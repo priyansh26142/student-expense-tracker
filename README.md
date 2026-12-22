@@ -74,7 +74,7 @@ These checks govern access through SpendWise. AWS identities with sufficient [ba
 - **Authentication** — Amplify Auth manages verification, email and password sign-in, password recovery and MFA. The server calls the admin SDK only after the owner checks pass.
 - **Expenses and budgets** — The browser uses the Amplify Data API. PostgreSQL assigns the signed-in owner and enforces row-level security. Apply the [database migrations](frontend/migrations) in order. The fourth migration protects expenses and the fifth adds private monthly budgets. Analytics run in the browser using the signed-in account’s expenses.
 
-The [project report](docs/SpendWise-AWS-Project-Report.pdf) and slides predate analytics. Page 3 of the report covers the architecture and pages 7–10 cover recovery, MFA, the directory and earlier test results.
+The [18-page project report](docs/SpendWise-AWS-Project-Report.pdf) covers the architecture on page 3, recovery and admin access on pages 7–9, spending analytics on pages 10–11, activity and feedback on pages 12–14 and test results on pages 15–17. The slides predate the analytics release.
 
 ## Testing results
 
