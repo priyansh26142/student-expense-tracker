@@ -1,6 +1,6 @@
 # SpendWise | Student Expense Tracker
 
-[Open SpendWise](https://spendwise-expense-tracker.amplify.app) · [Project report (PDF)](docs/SpendWise-AWS-Project-Report.pdf) · [PowerPoint presentation](docs/SpendWise-AWS-Presentation.pptx?raw=true) · [Setup and demo](frontend/README.md)
+[Open SpendWise](https://spendwise-expense-tracker.amplify.app) · [Project report (PDF)](docs/SpendWise-AWS-Project-Report.pdf) · [Setup and demo](frontend/README.md)
 
 SpendWise helps students track spending in Indian rupees. Add a purchase, edit its amount or confirm a deletion. The dashboard shows the total, the number of purchases and the category with the highest spending. Filtering the list keeps the overall totals in view.
 
