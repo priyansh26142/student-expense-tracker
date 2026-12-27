@@ -87,3 +87,15 @@ Amplify deployment **z2e4bsvcuj** published a clean build of [de9d825](https://g
 - Both new tables had row-level security. Anonymous and authenticated client roles lacked direct table privileges and permission to execute either reporting or visit routine. These were direct database checks. Automatic Amplify SQL lint did not run because the local PostgreSQL tool was unavailable.
 - The mobile layout fit at 375 px. A ₹73.25 sample expense and ₹500 budget persisted after signing out and back in. The balance was ₹426.75 and the monthly CSV contained just the sample expense.
 - Cleanup removed the temporary account and only its activity, feedback, expense and budget rows. Before and after counts and checksums matched for the original registrations (ID, name, email and verification flag), full expense records and full budget records. Neither new table retained test data.
+
+## Production activity filters
+
+On 28 December 2026, Amplify deployment **to9xam3f65** published [e2b7914](https://github.com/priyansh26142/student-expense-tracker/commit/e2b7914749e1c0363e94d82f895ea7603f5e89ea). The migration updated the existing reporting function. It made no changes to stored records or table definitions.
+
+- All 35 automated tests, lint, PostgreSQL tests, SDK checks and the production build passed. Mouse, touch and keyboard checks covered the four filters at desktop and mobile widths.
+- Independent queries matched the live distinct-user totals for Today, Last 7 days, Last 14 days and Last 30 days, all 30 daily counts and weekly retention. Each period includes today in India Standard Time. A user who shares visits counts once per period, so several filters can show the same total.
+- The production site returned HTTP 200. The live script and stylesheet matched the build. Signed-out requests for users, activity and feedback returned HTTP 401. Direct client execution of the reporting function remained disabled. The production database branch, owner, MFA and authentication settings stayed the same.
+- Counts and checksums matched before and after deployment for registration IDs, names, emails and verification flags, and for complete expense, budget, activity and feedback records. All seven migration definitions matched the production ledger.
+- Android Chrome and iPhone WebKit emulation passed the installation guide, sign-up screen, password recovery screen, network notice and standalone display checks. Chrome also reported no installability errors.
+
+The signed-in owner flow with MFA was tested in [AWS preview](ACTIVITY.md). Production checks were read-only and used no personal admin session or new test accounts.

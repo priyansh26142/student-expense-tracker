@@ -82,6 +82,8 @@ The [18-page project report](docs/SpendWise-AWS-Project-Report.pdf) covers the a
 
 ## Testing results
 
+The [admin activity filters](frontend/TESTING.md#production-activity-filters) passed 35 automated tests. All four production totals and all 30 daily counts matched independent database queries. The release preserved the existing accounts, expenses, budgets, activity and feedback.
+
 The [activity and feedback release](frontend/TESTING.md#production-activity-and-feedback) passed 30 automated tests. The live browser check covered consent, feedback replacement, access restrictions and expense and budget persistence after signing in again.
 
 The analytics release on 22 December 2026 used [application commit f3ca533](https://github.com/priyansh26142/student-expense-tracker/commit/f3ca53311b702475f18d15c270396df2511e02ba) and production deployment `vsjz81z5i4`. The table includes the earlier account security checks.
