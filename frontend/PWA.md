@@ -8,11 +8,26 @@ Start at the [live SpendWise website](https://spendwise-expense-tracker.amplify.
 - **iPhone** — Open the live link in Safari. Tap **Share**, choose **Add to Home Screen**, enable **Open as Web App** if shown and tap **Add**.
 - Launch SpendWise from its icon. The install button should disappear in standalone mode. You may need to sign in again.
 
+<img src="../docs/images/pwa-android-install.png" alt="Install SpendWise below the Android sign-in form" width="30%"> <img src="../docs/images/pwa-iphone-guide.png" alt="Home Screen steps in the iPhone installation guide" width="30%"> <img src="../docs/images/pwa-android-offline.png" alt="Reconnect and retry screen without financial information" width="30%">
+
+These screenshots show the live site in mobile browser emulation.
+
 ## Data and connectivity
 
 The manifest starts the app at the root without query parameters. The service worker handles only a clean root navigation. It ignores API calls, reset links with query parameters, other origins, downloads and writes. It bypasses the HTTP cache for that navigation so an old HTML response cannot mask an outage. If the network fails, the worker returns a static reconnect page. HTTP errors from the server pass through unchanged.
 
 Initial setup requires a successful online visit. The PWA adds no offline account storage or background write queue. Existing session cookies and browser-specific activity preferences still apply. If a save fails, reconnect and check the latest data before retrying.
+
+## Production verification · 28 December 2026
+
+Amplify deployed [dcc3aea](https://github.com/priyansh26142/student-expense-tracker/commit/dcc3aea9b7d236852e68dea3893686df3ccf1cd6) as `gaoc3yivuy` on the existing production branch. All six SQL definitions matched the migration ledger. Amplify skipped them all. The owner setting, email verification and MFA configuration remained unchanged.
+
+- A clean install, 33 automated tests, ESLint, the SDK transport checks, in-memory PostgreSQL checks and the production build passed.
+- The website and backend health endpoint returned HTTP 200. The published JavaScript, stylesheet, manifest, worker and PNG icons matched the release package.
+- Chrome with Android emulation reported no installation errors and fired the native install event. WebKit with an iPhone profile displayed the Safari instructions. Both engines passed the connection notice and simulated standalone checks. Chrome displayed the offline page with no account information and recovered after reconnection.
+- A temporary verified student saved a ₹73.25 purchase and ₹500 budget, signed back in and confirmed the ₹426.75 balance and one-row CSV. After reconnection, editing the purchase to ₹80 left ₹420. Deleting the test purchase restored an empty list.
+- Visit sharing started off, same-day visits counted once and opting out persisted. A revised rating replaced the earlier response. Requests for Users, Activity and Feedback returned 401 when signed out and 403 for the student. The owner MFA success test used preview.
+- Cleanup removed the temporary user and remaining test records. Before and after checksums matched for registration IDs, names, emails and verification flags, and for all fields in expenses, budgets, activity and feedback.
 
 ## Preview test record · 28 December 2026
 
@@ -26,4 +41,4 @@ Initial setup requires a successful online visit. The PWA adds no offline accoun
 
 ## Remaining device checks
 
-No physical Android or iPhone installation was performed. Confirm the icon, standalone launch, cold offline launch after the first online visit and reconnection on actual devices before distributing. The registered test accounts used the preview CLI. No external verification email or password reset email was sent.
+No physical Android or iPhone installation was performed. Confirm the icon, standalone launch, cold offline launch after the first online visit and reconnection on actual devices. The temporary accounts used the Amplify CLI. The PWA checks did not send external verification or reset emails.
