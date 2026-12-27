@@ -15,6 +15,7 @@ import "./App.css";
 import Admin from "./Admin.jsx";
 import Participation from "./Participation.jsx";
 import Analytics from "./Analytics.jsx";
+import { InstallApp } from "./InstallApp.jsx";
 
 // Capture the one-use reset link before the SDK reads the URL. Drop it from history.
 let recovery = takeResetLink(window);
@@ -226,11 +227,12 @@ function Login({ onLogin, recovery }) {
           {mode === "totp" ? "Use a backup code" : "Use authenticator instead"}</button>}
         {(mode === "invalid" || mode === "reset" || mode === "sent") &&
           <button className="link" disabled={busy} onClick={()=>show("forgot")}>Request a new link</button>}
-        <p>{signup ? "Already registered? " : mode === "login" ? "New to SpendWise? " : ""}
+        <p className="auth-switch">{signup ? "Already registered? " : mode === "login" ? "New to SpendWise? " : ""}
           <button className="link" disabled={busy} onClick={()=>show(mode === "login" ? "signup" : "login")}>
             {mode === "login" ? "Create account" : "Back to sign in"}
           </button>
         </p>
+        {mode === "login" && <InstallApp />}
       </section>
 
     </main>
@@ -506,6 +508,7 @@ function Dashboard({ user, onLogout }) {
         </div>
         </>}
         <Participation key={user.id} account={user.id} />
+        <InstallApp />
       </main>
     </>
   );

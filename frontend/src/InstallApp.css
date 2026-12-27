@@ -1,0 +1,50 @@
+.install-app {
+  margin: 20px auto 0;
+  text-align: center;
+}
+.auth .install-app {
+  border-top: 1px solid #e2ebe5;
+  padding-top: 16px;
+}
+.install-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px 18px;
+  background: #edf5ed;
+  color: #17483d;
+}
+.install-action:hover { background: #e0eedf; }
+.auth .install-action { width: 100%; }
+.install-app dialog {
+  color: #16382f;
+  width: min(390px, 92vw);
+  text-align: left;
+  border: 0;
+  border-radius: 22px;
+  padding: 26px;
+  max-height: 88dvh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.install-app dialog::backdrop { background: #102e29a8; }
+.install-app h2 { font-size: 23px; margin: 12px 0; line-height: 1.18; }
+.install-app ol { padding-left: 21px; }
+.install-app li { padding-left: 4px; margin: 10px 0; }
+.install-app li::marker { color: #17614d; font-weight: 700; }
+.install-note { margin: 18px 0; font-size: 14px; }
+.install-app dialog button { width: 100%; }
+.connection-notice {
+  background: #fff1d8;
+  color: #6d4015;
+  padding: 12px 5%;
+  text-align: center;
+  font-size: 14px;
+}
+@media (display-mode: standalone) {
+  .install-app { display: none; }
+  .dashboard { margin-bottom: calc(40px + env(safe-area-inset-bottom)); }
+}

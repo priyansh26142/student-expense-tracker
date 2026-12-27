@@ -6,6 +6,8 @@ SpendWise helps students track spending in Indian rupees. Add a purchase, edit i
 
 **Try the live app.** Choose **Create account**, verify your email using the link in your inbox and sign in. Add two purchases in different categories, refresh the page and check the total. Each account has its own expense history.
 
+**Install SpendWise on your phone.** Open the [live site](https://spendwise-expense-tracker.amplify.app) directly in your browser. In Android Chrome, tap **Install SpendWise**. In iPhone Safari, tap **Share → Add to Home Screen**. Keep using your existing account. An internet connection is required to sign in, load records and save changes. See the [installation guide and test results](frontend/PWA.md).
+
 ![SpendWise dashboard showing a sample bus ticket and lunch totaling ₹145.25](docs/images/dashboard.jpg)
 
 The example above shows the owner’s view. Students see the same expense tools without the **Admin** button. The screenshots use sample data.
