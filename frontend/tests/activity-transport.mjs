@@ -25,7 +25,7 @@ globalThis.fetch=async(input,init)=>{
    return new Response(null,{status:201});
  }
  if(p==='/rest/product_feedback'&&req.method==='GET')return Response.json([],{headers:{'Content-Range':'*/0'}});
- if(p==='/rest/rpc/activity_summary')return Response.json({today:'2026-12-22',firstObserved:null,daily:0,weekly:0,monthly:0,eligible:0,returned:0,trend:Array.from({length:14},(_,i)=>({date:new Date(Date.UTC(2026,11,9+i)).toISOString().slice(0,10),count:null}))});
+ if(p==='/rest/rpc/activity_summary')return Response.json({today:'2026-12-22',firstObserved:null,daily:0,weekly:0,fortnight:0,monthly:0,eligible:0,returned:0,history:Array.from({length:30},(_,i)=>({date:new Date(Date.UTC(2026,11,i-7)).toISOString().slice(0,10),count:null}))});
  throw Error('unexpected');
 };
 const api=async (key,query,body)=>{

@@ -6,13 +6,30 @@ The feature runs on [SpendWise](https://spendwise-expense-tracker.amplify.app) a
 
 A prompt below the signed-in dashboard offers optional visit sharing. Sharing starts off. Selecting Allow saves the choice for this account in this browser. Open Give feedback or change activity sharing to switch it off for future visits or leave a rating from 1 to 5 with an optional comment of up to 500 characters. Each account has one current response. A new submission replaces it. Feedback works independently of consent to visit counts.
 
+## Activity range controls
+
+Open **Admin → Activity** and choose **Today**, **Last 7 days**, **Last 14 days** or **Last 30 days**. The selected card turns dark green and the report shows its date range in India time. The default is 14 days. Refreshing or switching admin tabs keeps the selection until the dialog closes.
+
+Every range counts each participating account once. A person who visits on Monday and Tuesday contributes to both daily bars and counts once in the period total. Today shows a count because SpendWise stores visit dates without times. In longer ranges, tap a day for the exact date and count. On a narrow screen, scroll the 30-day chart sideways to see older dates.
+
+Weekly retention remains a separate comparison of two complete seven-day periods ending yesterday. Changing the active-user period leaves those weeks unchanged.
+
+The new migration extends the existing reporting function with a distinct 14-day total and 30 daily counts. It retains the original 14-day trend for older clients. It does not rewrite stored records or change who can access the report.
+
+### Preview checks on 28 December 2026
+
+- All 35 automated tests, lint, the Astro build, SDK transport checks and PostgreSQL checks passed. The local database test used repeats and dates 6, 13, 29 and 30 days ago. The four totals were 1, 2, 3 and 4. Local browser checks also covered partial history and no visits.
+- On AWS preview deployment `l1u6pu96tf`, the temporary owner completed an MFA challenge on a fresh sign-in. A student, an unenrolled owner and a signed-out session could not access the report.
+- The two temporary accounts produced 1 active user today, 1 in 7 days, 2 in 14 days and 2 in 30 days. These are synthetic results. Tests at 1280 and 375 pixels checked the selected period, start and end dates, every daily count, selecting individual days, keyboard input, refresh and returning from Users. The separate retention example stayed at 50%.
+- Cleanup removed both temporary accounts and only their sample records. Deployment `97jzthzsq7` restored the original unset preview owner, so the admin dashboard is hidden after testing.
+
 ## Reading Admin
 
 The existing Admin button opens Users, Activity and Feedback. The server checks the session, verified owner ID and MFA enrollment every time. Refresh updates the selected view. Hiding the page or waiting five minutes closes it.
 
 - DAU counts distinct participating accounts today in India. WAU and MAU include today and the previous 6 or 29 calendar days. Until enough days pass, these are partial windows. An opted-in owner also counts.
 - A visit means the signed-in dashboard opens, comes back into view or receives a pointer or keyboard action. A passive background tab sends no heartbeat. A visit failure never blocks expense management. These are participation counts. They cannot establish total use by people who decline, block storage or have connection failures.
-- The chart shows daily counts for the last 14 days. A dash precedes the earliest recorded visit. Zero means a day with no recorded visits after tracking started.
+- A dash precedes the earliest recorded visit. Zero means a day with no recorded visits after tracking started.
 - Weekly retention compares the previous two complete seven-day periods ending yesterday in India. The numerator counts accounts seen in both weeks. The denominator counts accounts in the earlier week. No percentage appears until 14 days have elapsed since the earliest available visit, or if the earlier week was empty.
 - Feedback shows the latest response per account with a date, newest first, 25 per page. The admin API excludes account IDs, names and emails. Text can still identify its author, so the form advises against entering private information.
 

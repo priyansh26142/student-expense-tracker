@@ -14,9 +14,9 @@ const request = (view, body, site="same-origin") => new Request(
   });
 const visit = {type:"visit",account:"alice",optIn:true};
 const feedback = {type:"feedback",account:"alice",rating:4,comment:"  Easier totals  "};
-const summary = {today:"2026-12-22", firstObserved:"2026-12-08", daily:3,weekly:5,monthly:7,
-  eligible:3,returned:2, trend:Array.from({length:14},(_,i)=>({
-    date:new Date(Date.UTC(2026,11,9+i)).toISOString().slice(0,10),count:3,id:"private"}))};
+const summary = {today:"2026-12-22", firstObserved:"2026-12-08", daily:3,weekly:5,fortnight:6,monthly:7,
+  eligible:3,returned:2, history:Array.from({length:30},(_,i)=>({
+    date:new Date(Date.UTC(2026,11,i-7)).toISOString().slice(0,10),count:i<15?null:3,id:"private"}))};
 function report(data){
   return directory(request("activity"),{authenticate:auth(admin),owner:admin.id,
     service:()=>({rpc:async name=>{assert.equal(name,"activity_summary");return {data}}})});
@@ -92,6 +92,22 @@ test("feedback pages exclude identifiers and email and request deterministic pag
   const response=await directory(request("feedback&page=1"),{authenticate:auth(admin),
     owner:admin.id,service:()=>({from:()=>query})});
   assert.deepEqual(await response.json(),{total:26,pageSize:25,feedback:[{rating:4,comment:"useful",date:"day"}]});
+});
+test("activity serves four distinct totals and thirty ordered days across months",async()=>{
+  const result = await (await report(summary)).json();
+  assert.deepEqual([result.daily,result.weekly,result.fortnight,result.monthly],[3,5,6,7]);
+  assert.equal(result.history.length,30);
+  assert.deepEqual(result.history[0],{date:"2026-11-23",count:null});
+  assert.deepEqual(result.history.at(-1),{date:result.today,count:3});
+  assert.deepEqual(result.trend,result.history.slice(-14));
+});
+test("invalid periods, dates and malformed day records fail closed",async()=>{
+  for(const invalid of [{fortnight:8},{fortnight:4},{history:summary.history.slice(1)},
+    {history:summary.history.toReversed()},{history:[null,...summary.history.slice(1)]},{daily:2}]) {
+    const result=await report({...summary,...invalid});
+    assert.equal(result.status,503);
+    assert.deepEqual(await result.json(),{});
+  }
 });
 test("service failures are private and never turn into fake zero counts",async()=>{
   const deps={authenticate:auth(admin),owner:admin.id,service:()=>{throw Error("internal")}};

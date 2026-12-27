@@ -40,6 +40,7 @@ export default function Admin({disabled, auth}) {
 function Directory({close}) {
   const dialog = useRef(null);
   const [view, setView] = useState("users");
+  const [activityDays, setActivityDays] = useState(14);
   const [page, setPage] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [result, setResult] = useState(null);
@@ -99,7 +100,7 @@ function Directory({close}) {
         )}</tbody>
       </table>
     )}
-    {result?.trend && <Activity data={result} />}
+    {result?.history && <Activity data={result} days={activityDays} onRange={setActivityDays} />}
     {result?.feedback && <div className="feedback-feed">
       {!result.feedback.length && <p className="empty">No feedback yet.</p>}
       {result.feedback.map((entry,i)=><article key={i}>

@@ -35,15 +35,17 @@ const shift = (date,n) => new Date(Date.parse(date) + n*86400000).toISOString().
 export async function activityReport(db) {
   const { data, error } = await db.rpc("activity_summary");
   if (error || !data) return reply(503);
-  const { today, firstObserved, daily, weekly, monthly, eligible, returned, trend } = data;
-  if (!day(today) || (firstObserved !== null && !day(firstObserved)) ||
-      ![daily, weekly, monthly, eligible, returned].every(count) ||
-      daily > weekly || weekly > monthly || returned > eligible ||
-      !Array.isArray(trend) || trend.length !== 14 ||
-      !trend.every(p => day(p.date) && (p.count === null || count(p.count)))) return reply(503);
+  const { today, firstObserved, daily, weekly, fortnight, monthly, eligible, returned, history } = data;
+  if (!day(today) || !Number.isFinite(Date.parse(today)) || (firstObserved !== null && !day(firstObserved)) ||
+      ![daily, weekly, fortnight, monthly, eligible, returned].every(count) ||
+      daily > weekly || weekly > fortnight || fortnight > monthly || returned > eligible ||
+      !Array.isArray(history) || history.length !== 30 ||
+      !history.every((p,i) => p?.date === shift(today,i-29) &&
+        (p.count === null || count(p.count))) || (history.at(-1).count ?? 0) !== daily) return reply(503);
+  const points = history.map(({ date, count }) => ({ date, count }));
   const ready = !!firstObserved && firstObserved <= shift(today,-14);
-  return reply(200, { today, daily, weekly, monthly,
-    trend: trend.map(({ date, count }) => ({ date, count })),
+  return reply(200, { today, daily, weekly, fortnight, monthly,
+    history: points, trend: points.slice(-14),
     retention: {
       ready, eligible: ready ? eligible : null, returned: ready ? returned : null,
       percent: ready && eligible ? Math.round(1000 * returned / eligible) / 10 : null,

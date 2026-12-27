@@ -52,9 +52,11 @@ On subsequent sign-ins, the owner enters an authenticator code or uses a one-tim
 
 ### Activity and feedback
 
-Open **Admin**, then **Activity** or **Feedback**. Both reports use the same verified owner and MFA checks as the directory. Activity counts distinct accounts that opted in today, over the last seven days and over the last 30 days, all in India time. The chart covers 14 days. Weekly retention compares two complete seven-day periods ending yesterday. The rate stays blank until there is enough history and at least one eligible account.
+Open **Admin → Activity** and choose **Today**, **Last 7 days**, **Last 14 days** or **Last 30 days**. The selected card turns green. Each participating account counts once per period, including today in India time. Today shows a count. The longer ranges show daily bars. Select a bar for its date and count. On phones, swipe across the 30-day chart to see earlier days.
 
-![Activity dashboard with two synthetic accounts and one returning user in AWS preview](docs/images/admin-activity-preview.png)
+The dashboard opens at 14 days. Refresh and switching admin tabs keep your selection until you close the dialog. Weekly retention always compares two complete seven-day periods ending yesterday. The rate stays blank until there is enough history and at least one eligible account. Activity and Feedback require the same verified owner and MFA checks as the directory.
+
+![Activity dashboard in AWS preview with Last 30 days selected and two temporary accounts](docs/images/admin-activity-ranges.png)
 
 Students can choose **Give feedback or change activity sharing** below the dashboard. Sharing starts off and applies to the signed-in account on this browser. Feedback works with sharing off. A new rating and optional comment replace the previous response. The admin list omits names and emails. Avoid including private details in comments.
 
